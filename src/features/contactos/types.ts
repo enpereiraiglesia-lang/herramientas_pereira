@@ -3,7 +3,7 @@ import type { Enums, Tables, TablesInsert } from '../../types/database'
 
 export type Contacto = Tables<'contactos'>
 export type EstadoContacto = Enums<'estado_contacto'>
-export type ContactoInput = Omit<TablesInsert<'contactos'>, 'id' | 'created_at' | 'ultima_llamada_at'>
+export type ContactoInput = Omit<TablesInsert<'contactos'>, 'id' | 'created_at'>
 
 export interface PerfilMini {
   id: string

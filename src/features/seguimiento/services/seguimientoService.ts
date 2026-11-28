@@ -1,9 +1,9 @@
 import { supabase } from '../../../lib/supabase'
+import { responsablesService } from '../../contactos/services/responsablesService'
 import type { Comentario, TarjetaContacto } from '../types'
 
 const SELECT_TARJETA = `
-  id, nombre, telefono, estado, fase, fase_actualizada_at, grupo_familiar_id, camara_id,
-  asignado:usuarios!contactos_asignado_a_fkey(id, nombre),
+  id, nombre, telefono, estado, fase, fase_actualizada_at, grupo_familiar_id, camara_id, asignado_a,
   grupo_familiar:grupos!contactos_grupo_familiar_id_fkey(id, nombre),
   camara:grupos!contactos_camara_id_fkey(id, nombre),
   comentarios:seguimiento_comentarios(tipo)
@@ -22,7 +22,7 @@ export const seguimientoService = {
       .select(SELECT_TARJETA)
       .order('fase_actualizada_at', { ascending: false })
     if (error) throw error
-    return data as unknown as TarjetaContacto[]
+    return responsablesService.conAsignado(data as unknown as Omit<TarjetaContacto, 'asignado'>[])
   },
 
   async moverFase(contactoId: string, fase: string) {

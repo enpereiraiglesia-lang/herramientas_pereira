@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Button } from '../../../components/ui/Button'
-import { UsuarioSelect } from '../../usuarios/components/UsuarioSelect'
+import { ResponsableSelect } from './ResponsableSelect'
 import { useContactoMutations } from '../hooks/useContactoMutations'
 import type { ContactoConRelaciones } from '../types'
 
@@ -21,7 +21,7 @@ export function AsignarContacto({ contacto, onAsignado }: Props) {
 
   return (
     <div className="flex flex-col gap-3">
-      <UsuarioSelect label="Responsable de llamar" value={valor} onChange={setValor} />
+      <ResponsableSelect label="Responsable de llamar (miembro)" value={valor} onChange={setValor} />
       {error && <p className="text-sm text-red-600">{error}</p>}
       <Button onClick={guardar} disabled={!cambio} loading={saving}>
         Guardar asignación

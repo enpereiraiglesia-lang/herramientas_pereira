@@ -17,6 +17,7 @@ export interface TarjetaContacto {
   fase_actualizada_at: string
   grupo_familiar_id: string | null
   camara_id: string | null
+  asignado_a: string | null
   asignado: Mini | null
   grupo_familiar: Mini | null
   camara: Mini | null

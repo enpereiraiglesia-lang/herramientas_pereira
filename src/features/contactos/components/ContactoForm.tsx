@@ -7,8 +7,15 @@ import { Select } from '../../../components/ui/Select'
 import { TextArea } from '../../../components/ui/TextArea'
 import { hoyISO } from '../../../lib/format'
 import { usePermisos } from '../../permisos/hooks/usePermisos'
-import { UsuarioSelect } from '../../usuarios/components/UsuarioSelect'
+import { ResponsableSelect } from './ResponsableSelect'
 import { OPCIONES_ESTADO, type Contacto, type ContactoInput, type EstadoContacto } from '../types'
+
+/** Fecha AAAA-MM-DD en la zona horaria local a partir de un timestamp */
+function fechaLocal(timestamp: string) {
+  const d = new Date(timestamp)
+  d.setMinutes(d.getMinutes() - d.getTimezoneOffset())
+  return d.toISOString().slice(0, 10)
+}
 
 interface Props {
   inicial?: Contacto | null
@@ -21,6 +28,20 @@ interface Props {
 export function ContactoForm({ inicial, saving, error, onSubmit, onCancel }: Props) {
   const [asignadoA, setAsignadoA] = useState(inicial?.asignado_a ?? '')
   const { puede } = usePermisos() // sin el módulo "asignar" se conserva la asignación actual
+
+  /** Última y próxima llamada (solo al editar). La última llamada solo se envía si cambió,
+   *  así se conserva la hora exacta que registró la llamada. */
+  function datosLlamadas(f: FormData): Pick<ContactoInput, 'ultima_llamada_at' | 'proxima_llamada'> {
+    const ultima = String(f.get('ultima_llamada') ?? '') || null
+    const ultimaInicial = inicial?.ultima_llamada_at ? fechaLocal(inicial.ultima_llamada_at) : null
+    return {
+      proxima_llamada: String(f.get('proxima_llamada') ?? '') || null,
+      ...(ultima !== ultimaInicial && {
+        // Mediodía local: evita que la fecha cambie de día por la zona horaria
+        ultima_llamada_at: ultima ? new Date(`${ultima}T12:00:00`).toISOString() : null,
+      }),
+    }
+  }
 
   function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -35,6 +56,7 @@ export function ContactoForm({ inicial, saving, error, onSubmit, onCancel }: Pro
       fecha_contacto: String(f.get('fecha_contacto')) || hoyISO(),
       estado: (f.get('estado') as EstadoContacto) || 'nuevo',
       asignado_a: asignadoA || null,
+      ...(inicial && datosLlamadas(f)),
     })
   }
 
@@ -60,7 +82,24 @@ export function ContactoForm({ inicial, saving, error, onSubmit, onCancel }: Pro
         />
         <Select label="Estado" name="estado" options={OPCIONES_ESTADO} defaultValue={inicial?.estado ?? 'nuevo'} />
         {puede('asignar') && (
-          <UsuarioSelect label="Asignar a (quién lo llamará)" value={asignadoA} onChange={setAsignadoA} />
+          <ResponsableSelect label="Asignar a (miembro que lo llamará)" value={asignadoA} onChange={setAsignadoA} />
+        )}
+        {inicial && (
+          <>
+            <DatePicker
+              label="Última llamada"
+              name="ultima_llamada"
+              max={hoyISO()}
+              placeholder="Sin llamadas"
+              defaultValue={inicial.ultima_llamada_at ? fechaLocal(inicial.ultima_llamada_at) : null}
+            />
+            <DatePicker
+              label="Próxima llamada"
+              name="proxima_llamada"
+              placeholder="Sin programar"
+              defaultValue={inicial.proxima_llamada}
+            />
+          </>
         )}
       </div>
       <TextArea

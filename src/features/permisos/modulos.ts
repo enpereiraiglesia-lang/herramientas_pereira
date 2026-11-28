@@ -1,6 +1,7 @@
 import {
   Footprints,
   HandCoins,
+  HeartHandshake,
   House,
   IdCard,
   LayoutDashboard,
@@ -93,6 +94,14 @@ export const MODULOS = {
     icono: Footprints,
     seccion: 'principal',
     etiquetaSubmenu: 'Salidas',
+  },
+  mision_familia: {
+    label: 'Misión Familia',
+    descripcion: 'Grupos de contactos con un miembro responsable',
+    ruta: '/mision-familia',
+    icono: HeartHandshake,
+    seccion: 'principal',
+    padre: 'tci',
   },
   grupos_familiares: {
     label: 'Grupos familiares',

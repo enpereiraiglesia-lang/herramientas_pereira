@@ -1,10 +1,12 @@
 import { supabase } from '../../../lib/supabase'
 import { hoyISO } from '../../../lib/format'
 import type { ContactoConRelaciones, ContactoInput, FiltrosContactos } from '../types'
+import { responsablesService } from './responsablesService'
+
+type SinAsignado = Omit<ContactoConRelaciones, 'asignado'>
 
 const SELECT_CON_RELACIONES = `
   *,
-  asignado:usuarios!contactos_asignado_a_fkey(id, nombre),
   registrador:usuarios!contactos_registrado_por_fkey(id, nombre)
 `
 
@@ -20,35 +22,41 @@ export const contactosService = {
 
     const { data, error } = await query
     if (error) throw error
-    return data as unknown as ContactoConRelaciones[]
+    return responsablesService.conAsignado(data as unknown as SinAsignado[])
   },
 
   async obtener(id: string): Promise<ContactoConRelaciones> {
     const { data, error } = await supabase.from('contactos').select(SELECT_CON_RELACIONES).eq('id', id).single()
     if (error) throw error
-    return data as unknown as ContactoConRelaciones
+    const [conAsignado] = await responsablesService.conAsignado([data as unknown as SinAsignado])
+    return conAsignado
   },
 
-  /** Contactos asignados al usuario que necesitan llamada (nuevos o con próxima llamada vencida). */
-  async pendientesDe(perfilId: string): Promise<ContactoConRelaciones[]> {
+  /** Contactos asignados al usuario (a su ficha de miembro) que necesitan llamada
+   *  (nuevos o con próxima llamada vencida). */
+  async pendientes(): Promise<ContactoConRelaciones[]> {
+    const fichas = await responsablesService.misFichas()
+    if (!fichas.length) return []
     const { data, error } = await supabase
       .from('contactos')
       .select(SELECT_CON_RELACIONES)
-      .eq('asignado_a', perfilId)
+      .in('asignado_a', fichas)
       .not('estado', 'in', '(integrado,no_interesado)')
       .or(`ultima_llamada_at.is.null,proxima_llamada.lte.${hoyISO()}`)
       .order('proxima_llamada', { ascending: true, nullsFirst: true })
     if (error) throw error
-    return data as unknown as ContactoConRelaciones[]
+    return responsablesService.conAsignado(data as unknown as SinAsignado[])
   },
 
   /** Conteos para el panel principal */
-  async resumen(perfilId: string) {
+  async resumen() {
+    const fichas = await responsablesService.misFichas()
     const base = () => supabase.from('contactos').select('id', { count: 'exact', head: true })
     const resultados = await Promise.all([
       base(),
       base().eq('estado', 'nuevo'),
-      base().eq('asignado_a', perfilId),
+      // Sin ficha de miembro no tiene contactos asignados
+      fichas.length ? base().in('asignado_a', fichas) : Promise.resolve({ count: 0, error: null }),
       base().eq('estado', 'integrado'),
     ])
     const [total, nuevos, misAsignados, integrados] = resultados.map((r) => {

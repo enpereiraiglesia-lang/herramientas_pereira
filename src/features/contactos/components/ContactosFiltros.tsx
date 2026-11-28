@@ -1,6 +1,6 @@
 import { Input } from '../../../components/ui/Input'
 import { Select } from '../../../components/ui/Select'
-import { UsuarioSelect } from '../../usuarios/components/UsuarioSelect'
+import { ResponsableSelect } from './ResponsableSelect'
 import { OPCIONES_ESTADO, type EstadoContacto, type FiltrosContactos } from '../types'
 
 interface Props {
@@ -27,7 +27,7 @@ export function ContactosFiltros({ filtros, onChange }: Props) {
         value={filtros.estado}
         onChange={(e) => onChange({ ...filtros, estado: e.target.value as EstadoContacto | '' })}
       />
-      <UsuarioSelect
+      <ResponsableSelect
         label="Asignado a"
         name="filtro_asignado"
         placeholder="Todos"

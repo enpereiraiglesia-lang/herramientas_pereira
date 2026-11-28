@@ -1,5 +1,5 @@
 import { Input } from '../../../components/ui/Input'
-import { UsuarioSelect } from '../../usuarios/components/UsuarioSelect'
+import { ResponsableSelect } from '../../contactos/components/ResponsableSelect'
 import type { FiltrosTablero as Filtros } from '../types'
 
 interface Props {
@@ -22,7 +22,7 @@ export function FiltrosTablero({ filtros, total, onChange }: Props) {
         />
       </div>
       <div className="sm:w-64">
-        <UsuarioSelect
+        <ResponsableSelect
           label="Responsable de llamar"
           name="filtro_tablero_asignado"
           placeholder="Todos"

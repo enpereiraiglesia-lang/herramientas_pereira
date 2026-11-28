@@ -99,7 +99,7 @@ export type Database = {
             foreignKeyName: 'contactos_asignado_a_fkey'
             columns: ['asignado_a']
             isOneToOne: false
-            referencedRelation: 'usuarios'
+            referencedRelation: 'miembros'
             referencedColumns: ['id']
           },
           {
@@ -451,6 +451,101 @@ export type Database = {
         }
         Relationships: []
       }
+      mision_familia_grupos: {
+        Row: {
+          id: string
+          created_at: string
+          nombre: string
+          descripcion: string | null
+          zona: string | null
+          responsable_id: string | null
+          creado_por: string | null
+        }
+        Insert: {
+          id?: string
+          created_at?: string
+          nombre: string
+          descripcion?: string | null
+          zona?: string | null
+          responsable_id?: string | null
+          creado_por?: string | null
+        }
+        Update: {
+          id?: string
+          created_at?: string
+          nombre?: string
+          descripcion?: string | null
+          zona?: string | null
+          responsable_id?: string | null
+          creado_por?: string | null
+        }
+        Relationships: []
+      }
+      mision_familia_contactos: {
+        Row: {
+          contacto_id: string
+          grupo_id: string
+          created_at: string
+          agregado_por: string | null
+        }
+        Insert: {
+          contacto_id: string
+          grupo_id: string
+          created_at?: string
+          agregado_por?: string | null
+        }
+        Update: {
+          contacto_id?: string
+          grupo_id?: string
+          created_at?: string
+          agregado_por?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'mision_familia_contactos_contacto_id_fkey'
+            columns: ['contacto_id']
+            isOneToOne: true
+            referencedRelation: 'contactos'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'mision_familia_contactos_grupo_id_fkey'
+            columns: ['grupo_id']
+            isOneToOne: false
+            referencedRelation: 'mision_familia_grupos'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      mision_familia_miembros: {
+        Row: {
+          grupo_id: string
+          miembro_id: string
+          created_at: string
+          agregado_por: string | null
+        }
+        Insert: {
+          grupo_id: string
+          miembro_id: string
+          created_at?: string
+          agregado_por?: string | null
+        }
+        Update: {
+          grupo_id?: string
+          miembro_id?: string
+          created_at?: string
+          agregado_por?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'mision_familia_miembros_grupo_id_fkey'
+            columns: ['grupo_id']
+            isOneToOne: false
+            referencedRelation: 'mision_familia_grupos'
+            referencedColumns: ['id']
+          },
+        ]
+      }
       tci_grupos: {
         Row: {
           id: string
@@ -730,6 +825,10 @@ export type Database = {
     Functions: {
       es_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       miembros_para_lider: { Args: Record<PropertyKey, never>; Returns: { id: string; nombre: string }[] }
+      miembros_para_mision_familia: { Args: Record<PropertyKey, never>; Returns: { id: string; nombre: string }[] }
+      miembros_para_asignar: { Args: Record<PropertyKey, never>; Returns: { id: string; nombre: string }[] }
+      mis_fichas_miembro: { Args: Record<PropertyKey, never>; Returns: { id: string }[] }
+      asignar_llamada_mision_familia: { Args: { p_contacto: string; p_miembro: string | null }; Returns: undefined }
       miembros_para_tci: {
         Args: Record<PropertyKey, never>
         Returns: { id: string; nombre: string; tiene_usuario: boolean }[]

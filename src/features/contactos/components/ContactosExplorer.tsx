@@ -3,6 +3,7 @@ import { useContactos } from '../hooks/useContactos'
 import type { FiltrosContactos } from '../types'
 import { ContactosFiltros } from './ContactosFiltros'
 import { ContactosList } from './ContactosList'
+import { ExportarContactos } from './ExportarContactos'
 
 const FILTROS_INICIALES: FiltrosContactos = { busqueda: '', estado: '', asignadoA: '' }
 
@@ -16,9 +17,12 @@ export function ContactosExplorer() {
     <>
       <ContactosFiltros filtros={filtros} onChange={setFiltros} />
       {!loading && !error && (
-        <p className="mb-3 text-sm text-slate-500">
-          {contactos.length} contacto{contactos.length === 1 ? '' : 's'}
-        </p>
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+          <p className="text-sm text-slate-500">
+            {contactos.length} contacto{contactos.length === 1 ? '' : 's'}
+          </p>
+          <ExportarContactos contactos={contactos} />
+        </div>
       )}
       <ContactosList contactos={contactos} loading={loading} error={error} />
     </>
