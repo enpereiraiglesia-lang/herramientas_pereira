@@ -1,5 +1,5 @@
 -- =========================================================
--- Misión Familia: grupos de contactos con un miembro responsable
+-- Red de Cuidado: grupos de contactos con un miembro responsable
 --   mision_familia_grupos     El grupo, con su responsable (miembro de la iglesia)
 --   mision_familia_contactos  Contactos del grupo (un contacto está en un solo grupo)
 -- Permisos: módulo "mision_familia" (aparece como submenú de Salidas TCI).

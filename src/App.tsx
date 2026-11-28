@@ -28,7 +28,7 @@ const InversionistasPage = pagina(() => import('./pages/InversionistasPage'), 'I
 const TciPage = pagina(() => import('./pages/TciPage'), 'TciPage')
 const SalidaTciPage = pagina(() => import('./pages/TciPage'), 'SalidaTciPage')
 const GrupoTciPage = pagina(() => import('./pages/TciPage'), 'GrupoTciPage')
-const MisionFamiliaPage = pagina(() => import('./pages/MisionFamiliaPage'), 'MisionFamiliaPage')
+const RedCuidadoPage = pagina(() => import('./pages/RedCuidadoPage'), 'RedCuidadoPage')
 
 export default function App() {
   return (
@@ -65,7 +65,7 @@ export default function App() {
                 <Route path="tci/grupos/:grupoId" element={<GrupoTciPage />} />
               </Route>
               <Route element={<ModuloRoute modulo="mision_familia" />}>
-                <Route path="mision-familia" element={<MisionFamiliaPage />} />
+                <Route path="red-de-cuidado" element={<RedCuidadoPage />} />
               </Route>
               <Route element={<ModuloRoute modulo="grupos_familiares" />}>
                 <Route path="grupos-familiares" element={<GruposFamiliaresPage />} />

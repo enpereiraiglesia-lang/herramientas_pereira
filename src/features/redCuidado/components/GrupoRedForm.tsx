@@ -6,18 +6,18 @@ import { Input } from '../../../components/ui/Input'
 import { Select } from '../../../components/ui/Select'
 import { TextArea } from '../../../components/ui/TextArea'
 import { usePermisos } from '../../permisos/hooks/usePermisos'
-import { useResponsables } from '../hooks/useMisionFamilia'
-import type { GrupoMision, GrupoMisionInput } from '../types'
+import { useResponsables } from '../hooks/useRedCuidado'
+import type { GrupoRed, GrupoRedInput } from '../types'
 
 interface Props {
-  inicial: GrupoMision | null
+  inicial: GrupoRed | null
   guardando: boolean
   error: string | null
-  onSubmit: (input: GrupoMisionInput) => Promise<boolean>
+  onSubmit: (input: GrupoRedInput) => Promise<boolean>
   onCancel: () => void
 }
 
-export function GrupoMisionForm({ inicial, guardando, error, onSubmit, onCancel }: Props) {
+export function GrupoRedForm({ inicial, guardando, error, onSubmit, onCancel }: Props) {
   const [responsableId, setResponsableId] = useState(inicial?.responsable_id ?? '')
   const responsables = useResponsables()
   const { puede } = usePermisos()

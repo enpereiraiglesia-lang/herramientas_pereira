@@ -1,5 +1,5 @@
 -- =========================================================
--- Misión Familia: miembros del grupo y responsable de llamar a cada contacto
+-- Red de Cuidado: miembros del grupo y responsable de llamar a cada contacto
 --   mision_familia_miembros  Miembros de la iglesia que forman parte del grupo
 -- Al agregar un contacto al grupo (o al cambiarle quién lo llama), el miembro
 -- asignado para llamarlo (contactos.asignado_a) entra automáticamente al grupo.
@@ -86,10 +86,10 @@ language plpgsql security definer set search_path = ''
 as $$
 begin
   if not public.tiene_modulo('mision_familia') then
-    raise exception 'No tienes permiso para administrar Misión Familia' using errcode = '42501';
+    raise exception 'No tienes permiso para administrar la Red de Cuidado' using errcode = '42501';
   end if;
   if not exists (select 1 from public.mision_familia_contactos where contacto_id = p_contacto) then
-    raise exception 'El contacto no pertenece a ningún grupo de Misión Familia';
+    raise exception 'El contacto no pertenece a ningún grupo de la Red de Cuidado';
   end if;
   update public.contactos set asignado_a = p_miembro where id = p_contacto;
 end;

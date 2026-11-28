@@ -1,9 +1,9 @@
 import { HeartHandshake, IdCard, MapPin, Pencil, Trash2, UserPlus, UserRoundCog, Users } from 'lucide-react'
 import { Button } from '../../../components/ui/Button'
-import type { GrupoMisionConRelaciones } from '../types'
+import type { GrupoRedConRelaciones } from '../types'
 
 interface Props {
-  grupo: GrupoMisionConRelaciones
+  grupo: GrupoRedConRelaciones
   onEditar: () => void
   onEliminar: () => void
   onContactos: () => void
@@ -19,7 +19,7 @@ function Dato({ Icono, label, valor }: { Icono: typeof Users; label: string; val
   )
 }
 
-export function GrupoMisionCard({ grupo, onEditar, onEliminar, onContactos }: Props) {
+export function GrupoRedCard({ grupo, onEditar, onEliminar, onContactos }: Props) {
   const total = grupo.totalContactos
   return (
     <article className="flex flex-col rounded-xl border border-slate-200/80 bg-white shadow-xs">

@@ -1,10 +1,10 @@
 import { supabase } from '../../../lib/supabase'
 import type { OpcionMembresia } from '../../grupos/types'
-import type { ContactoDeMision, GrupoMisionConRelaciones, GrupoMisionInput, MiembroDeMision, PersonaMini } from '../types'
+import type { ContactoDeRed, GrupoRedConRelaciones, GrupoRedInput, MiembroDeRed, PersonaMini } from '../types'
 
 type Conteo = { count: number }[]
 
-export const misionFamiliaService = {
+export const redCuidadoService = {
   /** Miembros de la iglesia (id y nombre): el directorio completo tiene acceso restringido */
   async miembros(): Promise<PersonaMini[]> {
     const { data, error } = await supabase.rpc('miembros_para_mision_familia')
@@ -12,7 +12,7 @@ export const misionFamiliaService = {
     return data ?? []
   },
 
-  async listar(): Promise<GrupoMisionConRelaciones[]> {
+  async listar(): Promise<GrupoRedConRelaciones[]> {
     const [grupos, miembros] = await Promise.all([
       supabase
         .from('mision_familia_grupos')
@@ -30,12 +30,12 @@ export const misionFamiliaService = {
     }))
   },
 
-  async crear(input: GrupoMisionInput) {
+  async crear(input: GrupoRedInput) {
     const { error } = await supabase.from('mision_familia_grupos').insert(input)
     if (error) throw error
   },
 
-  async actualizar(id: string, input: GrupoMisionInput) {
+  async actualizar(id: string, input: GrupoRedInput) {
     const { data, error } = await supabase.from('mision_familia_grupos').update(input).eq('id', id).select('id')
     if (error) throw error
     if (!data.length) throw new Error('No tienes permiso para editar este grupo')
@@ -48,7 +48,7 @@ export const misionFamiliaService = {
   },
 
   /** Contactos y miembros del grupo, con quién llama a cada contacto */
-  async detalle(grupoId: string): Promise<{ contactos: ContactoDeMision[]; miembros: MiembroDeMision[] }> {
+  async detalle(grupoId: string): Promise<{ contactos: ContactoDeRed[]; miembros: MiembroDeRed[] }> {
     const [contactos, integrantes, todos] = await Promise.all([
       supabase
         .from('mision_familia_contactos')
@@ -61,7 +61,7 @@ export const misionFamiliaService = {
     if (integrantes.error) throw integrantes.error
     const porId = new Map(todos.map((m) => [m.id, m]))
 
-    const listaContactos = (contactos.data as unknown as { contacto: Omit<ContactoDeMision, 'llamador'> | null }[])
+    const listaContactos = (contactos.data as unknown as { contacto: Omit<ContactoDeRed, 'llamador'> | null }[])
       .map((f) => f.contacto)
       .filter((c) => c !== null)
       .map((c) => ({ ...c, llamador: c.asignado_a ? (porId.get(c.asignado_a) ?? null) : null }))
@@ -79,7 +79,7 @@ export const misionFamiliaService = {
   },
 
   // ---------- Contactos ----------
-  /** Todos los contactos, indicando en qué grupo de Misión Familia están (si están en alguno) */
+  /** Todos los contactos, indicando en qué grupo de la Red de Cuidado están (si están en alguno) */
   async opcionesContactos(): Promise<OpcionMembresia[]> {
     const [contactos, vinculos] = await Promise.all([
       supabase.from('contactos').select('id, nombre, telefono').order('nombre').limit(2000),

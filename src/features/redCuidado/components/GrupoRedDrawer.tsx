@@ -10,14 +10,14 @@ import { linkWhatsApp, telefonoLimpio } from '../../../lib/format'
 import { EstadoBadge } from '../../contactos/components/EstadoBadge'
 import { SelectorMembresia } from '../../grupos/components/SelectorMembresia'
 import { usePermisos } from '../../permisos/hooks/usePermisos'
-import { useDetalleMision } from '../hooks/useMisionFamilia'
-import { misionFamiliaService } from '../services/misionFamiliaService'
-import type { ContactoDeMision, GrupoMisionConRelaciones, MiembroDeMision } from '../types'
+import { useDetalleRed } from '../hooks/useRedCuidado'
+import { redCuidadoService } from '../services/redCuidadoService'
+import type { ContactoDeRed, GrupoRedConRelaciones, MiembroDeRed } from '../types'
 
 type Pestana = 'contactos' | 'miembros'
 
 interface Props {
-  grupo: GrupoMisionConRelaciones
+  grupo: GrupoRedConRelaciones
   onCerrar: () => void
   onCambio: () => void
 }
@@ -46,8 +46,8 @@ function FilaContacto({
   onLlamador,
   onQuitar,
 }: {
-  c: ContactoDeMision
-  miembros: MiembroDeMision[]
+  c: ContactoDeRed
+  miembros: MiembroDeRed[]
   enlace: boolean
   guardando: boolean
   onLlamador: (miembroId: string | null) => void
@@ -125,9 +125,9 @@ function FilaContacto({
   )
 }
 
-/** Contactos y miembros de un grupo de Misión Familia */
-export function GrupoMisionDrawer({ grupo, onCerrar, onCambio }: Props) {
-  const d = useDetalleMision(grupo.id, onCambio)
+/** Contactos y miembros de un grupo de la Red de Cuidado */
+export function GrupoRedDrawer({ grupo, onCerrar, onCambio }: Props) {
+  const d = useDetalleRed(grupo.id, onCambio)
   const { puede } = usePermisos()
   const [pestana, setPestana] = useState<Pestana>('contactos')
   const [agregando, setAgregando] = useState(false)
@@ -186,8 +186,8 @@ export function GrupoMisionDrawer({ grupo, onCerrar, onCambio }: Props) {
           pestana === 'contactos' ? (
             <SelectorMembresia
               grupoId={grupo.id}
-              cargar={() => misionFamiliaService.opcionesContactos()}
-              tipoGrupo="grupo de Misión Familia"
+              cargar={() => redCuidadoService.opcionesContactos()}
+              tipoGrupo="grupo de la Red de Cuidado"
               placeholder="Buscar contacto por nombre o teléfono"
               textoBoton={(n) => (n ? `Agregar ${n} contacto${n === 1 ? '' : 's'}` : 'Agregar contactos')}
               guardando={d.guardando}
@@ -197,8 +197,8 @@ export function GrupoMisionDrawer({ grupo, onCerrar, onCambio }: Props) {
           ) : (
             <SelectorMembresia
               grupoId={grupo.id}
-              cargar={() => misionFamiliaService.opcionesMiembros(grupo.id)}
-              tipoGrupo="grupo de Misión Familia"
+              cargar={() => redCuidadoService.opcionesMiembros(grupo.id)}
+              tipoGrupo="grupo de la Red de Cuidado"
               placeholder="Buscar miembro de la iglesia"
               textoBoton={(n) => (n ? `Agregar ${n} miembro${n === 1 ? '' : 's'}` : 'Agregar miembros')}
               guardando={d.guardando}

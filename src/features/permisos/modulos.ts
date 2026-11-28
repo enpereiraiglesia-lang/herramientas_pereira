@@ -96,9 +96,9 @@ export const MODULOS = {
     etiquetaSubmenu: 'Salidas',
   },
   mision_familia: {
-    label: 'Misión Familia',
+    label: 'Red de Cuidado',
     descripcion: 'Grupos de contactos con un miembro responsable',
-    ruta: '/mision-familia',
+    ruta: '/red-de-cuidado',
     icono: HeartHandshake,
     seccion: 'principal',
     padre: 'tci',

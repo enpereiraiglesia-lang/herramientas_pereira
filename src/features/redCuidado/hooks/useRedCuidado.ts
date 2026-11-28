@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { mensajeError } from '../../../lib/errores'
 import { useAsync } from '../../../lib/useAsync'
-import { misionFamiliaService } from '../services/misionFamiliaService'
-import type { GrupoMisionInput } from '../types'
+import { redCuidadoService } from '../services/redCuidadoService'
+import type { GrupoRedInput } from '../types'
 
 /** Ejecuta una escritura, recarga y guarda el error para mostrarlo */
 function useEscritura(recargar: () => Promise<void>) {
@@ -27,8 +27,8 @@ function useEscritura(recargar: () => Promise<void>) {
   return { guardando, saveError, limpiarError: () => setSaveError(null), ejecutar }
 }
 
-export function useGruposMision() {
-  const { data, loading, error, reload } = useAsync(() => misionFamiliaService.listar(), [])
+export function useGruposRed() {
+  const { data, loading, error, reload } = useAsync(() => redCuidadoService.listar(), [])
   const { ejecutar, ...escritura } = useEscritura(reload)
   return {
     grupos: data ?? [],
@@ -36,20 +36,20 @@ export function useGruposMision() {
     error,
     reload,
     ...escritura,
-    crear: (input: GrupoMisionInput) => ejecutar(() => misionFamiliaService.crear(input)),
-    actualizar: (id: string, input: GrupoMisionInput) => ejecutar(() => misionFamiliaService.actualizar(id, input)),
-    eliminar: (id: string) => ejecutar(() => misionFamiliaService.eliminar(id)),
+    crear: (input: GrupoRedInput) => ejecutar(() => redCuidadoService.crear(input)),
+    actualizar: (id: string, input: GrupoRedInput) => ejecutar(() => redCuidadoService.actualizar(id, input)),
+    eliminar: (id: string) => ejecutar(() => redCuidadoService.eliminar(id)),
   }
 }
 
 /** Contactos y miembros de un grupo, con las acciones para administrarlos */
-export function useDetalleMision(grupoId: string, onCambio: () => void) {
-  const { data, loading, error, reload } = useAsync(() => misionFamiliaService.detalle(grupoId), [grupoId])
+export function useDetalleRed(grupoId: string, onCambio: () => void) {
+  const { data, loading, error, reload } = useAsync(() => redCuidadoService.detalle(grupoId), [grupoId])
   const { ejecutar, ...escritura } = useEscritura(async () => {
     await reload()
     onCambio()
   })
-  const s = misionFamiliaService
+  const s = redCuidadoService
   return {
     contactos: data?.contactos ?? [],
     miembros: data?.miembros ?? [],
@@ -65,6 +65,6 @@ export function useDetalleMision(grupoId: string, onCambio: () => void) {
 }
 
 export function useResponsables() {
-  const { data, loading, error } = useAsync(() => misionFamiliaService.miembros(), [])
+  const { data, loading, error } = useAsync(() => redCuidadoService.miembros(), [])
   return { opciones: (data ?? []).map((m) => ({ value: m.id, label: m.nombre })), loading, error }
 }
