@@ -21,7 +21,8 @@ interface DefinicionModulo {
   icono: LucideIcon
   /** Sección del menú lateral donde aparece (null = no aparece en el menú) */
   seccion: 'principal' | 'herramientas' | null
-  /** Si el usuario también tiene este módulo, aparece como submenú dentro de él */
+  /** Menú general al que pertenece: en Permisos no se muestra aparte, se otorga junto con su padre.
+   *  En el menú lateral aparece como submenú del padre (si el usuario tiene ambos). */
   padre?: string
   /** Nombre de la propia ruta cuando el módulo tiene submenú (ej. "Salidas") */
   etiquetaSubmenu?: string
@@ -51,6 +52,7 @@ export const MODULOS = {
     ruta: '/seguimiento',
     icono: SquareKanban,
     seccion: 'principal',
+    padre: 'tci',
   },
   registrar_contacto: {
     label: 'Registrar contactos',
@@ -58,6 +60,7 @@ export const MODULOS = {
     ruta: '/contactos/nuevo',
     icono: UserPlus,
     seccion: null, // se accede desde los botones "Nuevo contacto"
+    padre: 'tci',
   },
   llamadas: {
     label: 'Llamadas',
@@ -65,6 +68,7 @@ export const MODULOS = {
     ruta: null,
     icono: PhoneCall,
     seccion: null,
+    padre: 'tci',
   },
   asignar: {
     label: 'Asignar responsables',
@@ -72,6 +76,7 @@ export const MODULOS = {
     ruta: null,
     icono: UserCheck,
     seccion: null,
+    padre: 'tci',
   },
   miembros: {
     label: 'Miembros',
@@ -100,7 +105,7 @@ export const MODULOS = {
     descripcion: 'Grupos de contactos con un miembro responsable',
     ruta: '/red-de-cuidado',
     icono: HeartHandshake,
-    seccion: 'principal',
+    seccion: null, // oculto del menú
     padre: 'tci',
   },
   grupos_familiares: {
@@ -127,6 +132,14 @@ export const LISTA_MODULOS = Object.keys(MODULOS) as Modulo[]
 export function padreDe(modulo: Modulo): Modulo | null {
   const def: DefinicionModulo = MODULOS[modulo]
   return (def.padre as Modulo | undefined) ?? null
+}
+
+/** Menús generales: los únicos que se eligen en Permisos (cada uno da acceso a su menú completo) */
+export const MENUS_GENERALES = LISTA_MODULOS.filter((m) => padreDe(m) === null)
+
+/** Submódulos incluidos en un menú general */
+export function incluidosEn(modulo: Modulo): Modulo[] {
+  return LISTA_MODULOS.filter((m) => padreDe(m) === modulo)
 }
 
 /** Primera ruta a la que el usuario tiene acceso (para redirigir tras el login) */

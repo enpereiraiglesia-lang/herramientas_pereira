@@ -86,7 +86,9 @@ export function Sidebar({ abierto, onCerrar }: Props) {
     const padre = padreDe(m)
     return padre !== null && puede(padre)
   }
-  const hijosDe = (m: Modulo) => LISTA_MODULOS.filter((h) => padreDe(h) === m && puede(h) && MODULOS[h].ruta)
+  // Solo submódulos que tienen lugar en el menú (los de sección null, como "Registrar contactos", no aparecen)
+  const hijosDe = (m: Modulo) =>
+    LISTA_MODULOS.filter((h) => padreDe(h) === m && puede(h) && MODULOS[h].ruta && MODULOS[h].seccion !== null)
   const principales = LISTA_MODULOS.filter((m) => MODULOS[m].seccion === 'principal' && puede(m) && !enSubmenu(m))
   const herramientas = LISTA_MODULOS.filter((m) => MODULOS[m].seccion === 'herramientas' && puede(m))
 

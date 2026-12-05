@@ -1,15 +1,19 @@
 import { useCallback } from 'react'
 import { useAuth } from '../../auth/hooks/useAuth'
-import type { Modulo } from '../modulos'
+import { padreDe, type Modulo } from '../modulos'
 
 /** ¿El usuario actual puede ver/usar un módulo? El administrador siempre puede. */
 export function usePermisos() {
   const { perfil, esAdmin, esLiderTci } = useAuth()
   const modulos = perfil?.modulos
 
-  /** Módulo asignado explícitamente (o administrador) */
+  /** Módulo asignado (o administrador). Tener el menú general da acceso a todos sus submódulos. */
   const tieneModulo = useCallback(
-    (modulo: Modulo) => esAdmin || (modulos?.includes(modulo) ?? false),
+    (modulo: Modulo) => {
+      if (esAdmin || !modulos) return esAdmin
+      const menu = padreDe(modulo)
+      return modulos.includes(modulo) || (menu !== null && modulos.includes(menu))
+    },
     [esAdmin, modulos]
   )
 

@@ -16,11 +16,17 @@ export const seguimientoService = {
     return data
   },
 
-  async tablero(): Promise<TarjetaContacto[]> {
-    const { data, error } = await supabase
-      .from('contactos')
-      .select(SELECT_TARJETA)
-      .order('fase_actualizada_at', { ascending: false })
+  /** Contactos del tablero. Con `soloMios` trae únicamente los asignados al usuario actual
+   *  (a sus fichas de miembro) como responsable de llamar. */
+  async tablero(soloMios: boolean): Promise<TarjetaContacto[]> {
+    let query = supabase.from('contactos').select(SELECT_TARJETA)
+    if (soloMios) {
+      const fichas = await responsablesService.misFichas()
+      // Sin ficha de miembro no tiene contactos asignados
+      if (!fichas.length) return []
+      query = query.in('asignado_a', fichas)
+    }
+    const { data, error } = await query.order('fase_actualizada_at', { ascending: false })
     if (error) throw error
     return responsablesService.conAsignado(data as unknown as Omit<TarjetaContacto, 'asignado'>[])
   },

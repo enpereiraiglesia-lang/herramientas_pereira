@@ -3,7 +3,7 @@ import { Avatar } from '../../../components/ui/Avatar'
 import { Switch } from '../../../components/ui/Switch'
 import { RolBadge } from '../../usuarios/components/RolBadge'
 import type { Usuario } from '../../usuarios/types'
-import { LISTA_MODULOS, MODULOS, type Modulo } from '../modulos'
+import { LISTA_MODULOS, MENUS_GENERALES, MODULOS, incluidosEn, type Modulo } from '../modulos'
 
 interface Props {
   usuario: Usuario
@@ -11,13 +11,17 @@ interface Props {
   onCambiar: (modulos: Modulo[]) => void
 }
 
-/** Tarjeta con los interruptores de módulos de un usuario */
+/** Tarjeta con los interruptores de los menús generales de un usuario.
+ *  Cada menú da acceso completo: al activarlo se otorgan también todos sus submódulos. */
 export function PermisosUsuario({ usuario, guardando, onCambiar }: Props) {
   const esAdmin = usuario.rol === 'administrador'
   const actuales = usuario.modulos as Modulo[]
 
-  function alternar(modulo: Modulo) {
-    const nuevos = actuales.includes(modulo) ? actuales.filter((m) => m !== modulo) : [...actuales, modulo]
+  function alternar(menu: Modulo) {
+    const delMenu = [menu, ...incluidosEn(menu)]
+    const activar = !actuales.includes(menu)
+    // Activar: basta el menú general (da acceso a sus submódulos). Desactivar: quita el menú y cualquier submódulo suelto.
+    const nuevos = activar ? [...actuales, menu] : actuales.filter((m) => !delMenu.includes(m))
     onCambiar(LISTA_MODULOS.filter((m) => nuevos.includes(m))) // mantiene el orden del catálogo
   }
 
@@ -43,8 +47,12 @@ export function PermisosUsuario({ usuario, guardando, onCambiar }: Props) {
         </div>
       ) : (
         <ul className="divide-y divide-slate-100">
-          {LISTA_MODULOS.map((m) => {
-            const { icono: Icono, label, descripcion } = MODULOS[m]
+          {MENUS_GENERALES.map((m) => {
+            const { icono: Icono, label } = MODULOS[m]
+            const submenus = incluidosEn(m).filter((h) => MODULOS[h].seccion !== null)
+            const descripcion = submenus.length
+              ? `Incluye ${submenus.map((h) => MODULOS[h].label).join(', ')}`
+              : MODULOS[m].descripcion
             return (
               <li key={m} className="flex min-h-14 items-center gap-3 px-4 py-2.5">
                 <Icono className="h-5 w-5 shrink-0 text-slate-400" />

@@ -4,10 +4,11 @@ import { useAsync } from '../../../lib/useAsync'
 import { seguimientoService } from '../services/seguimientoService'
 import type { FiltrosTablero, TarjetaContacto } from '../types'
 
-/** Fases + contactos del tablero, con movimiento optimista entre fases */
-export function useTablero(filtros: FiltrosTablero) {
+/** Fases + contactos del tablero, con movimiento optimista entre fases.
+ *  Con `soloMios` el tablero muestra solo los contactos que el usuario debe llamar. */
+export function useTablero(filtros: FiltrosTablero, soloMios: boolean) {
   const fases = useAsync(() => seguimientoService.fases(), [])
-  const contactos = useAsync(() => seguimientoService.tablero(), [])
+  const contactos = useAsync(() => seguimientoService.tablero(soloMios), [soloMios])
   // Fase elegida localmente mientras se guarda (para que la tarjeta se mueva al instante)
   const [movidos, setMovidos] = useState<Record<string, string>>({})
   const [error, setError] = useState<string | null>(null)

@@ -22,7 +22,7 @@ export function PermisosPanel() {
   return (
     <div className="flex flex-col gap-4">
       <Alert type="info">
-        Marca los módulos que puede ver cada colaborador. Los cambios se guardan al instante y el colaborador los
+        Marca los menús que puede ver cada colaborador; cada menú da acceso a todo su contenido. Los cambios se guardan al instante y el colaborador los
         verá al recargar la página. Los administradores siempre ven todo.
       </Alert>
       {saveError && <Alert>{saveError}</Alert>}

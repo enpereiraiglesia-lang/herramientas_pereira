@@ -12,6 +12,7 @@ import {
 } from '@dnd-kit/core'
 import { Alert } from '../../../components/ui/Alert'
 import { Spinner } from '../../../components/ui/Spinner'
+import { useAuth } from '../../auth/hooks/useAuth'
 import { useTablero } from '../hooks/useTablero'
 import type { FiltrosTablero as Filtros } from '../types'
 import { ColumnaFase } from './ColumnaFase'
@@ -22,7 +23,9 @@ import { TarjetaContenido } from './TarjetaSeguimiento'
 /** Tablero kanban: una columna por fase, las tarjetas se arrastran entre fases */
 export function TableroSeguimiento() {
   const [filtros, setFiltros] = useState<Filtros>({ busqueda: '', asignadoA: '' })
-  const { fases, porFase, total, buscar, loading, error, mover, recargar } = useTablero(filtros)
+  // El administrador ve todos los contactos; cada colaborador, solo los que tiene asignados para llamar
+  const { esAdmin } = useAuth()
+  const { fases, porFase, total, buscar, loading, error, mover, recargar } = useTablero(filtros, !esAdmin)
   const [arrastrando, setArrastrando] = useState<string | null>(null)
   const [abierto, setAbierto] = useState<string | null>(null)
   const cerrar = useCallback(() => setAbierto(null), [])
@@ -52,7 +55,7 @@ export function TableroSeguimiento() {
 
   return (
     <>
-      <FiltrosTablero filtros={filtros} total={total} onChange={setFiltros} />
+      <FiltrosTablero filtros={filtros} total={total} soloMios={!esAdmin} onChange={setFiltros} />
       {error && (
         <div className="mb-4">
           <Alert>{error}</Alert>
