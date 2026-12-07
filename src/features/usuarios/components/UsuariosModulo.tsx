@@ -14,7 +14,7 @@ import { UsuarioItem } from './UsuarioItem'
 /** Gestión de usuarios: crear colaboradores/administradores, editar y cambiar rol */
 export function UsuariosModulo() {
   const { user } = useAuth()
-  const { usuarios, loading, error, guardandoId, saveError, crear, cambiarRol, actualizar } = useUsuarios()
+  const { usuarios, loading, error, guardandoId, saveError, crear, cambiarRol, actualizar, eliminar, cambiarContrasena } = useUsuarios()
   const [creando, setCreando] = useState(false)
 
   if (loading && usuarios.length === 0) return <Spinner />
@@ -67,6 +67,8 @@ export function UsuariosModulo() {
               guardando={guardandoId === u.id}
               onCambiarRol={(rol) => cambiarRol(u.id, rol)}
               onActualizar={(datos) => actualizar(u.id, datos)}
+              onEliminar={() => void eliminar(u.id)}
+              onCambiarContrasena={(password) => cambiarContrasena(u.id, password)}
             />
           ))}
         </ul>

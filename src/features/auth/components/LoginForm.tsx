@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
 import { RUTA_LANDING } from '../../../lib/rutas'
 import { Input } from '../../../components/ui/Input'
+import { PasswordInput } from '../../../components/ui/PasswordInput'
 import { Button } from '../../../components/ui/Button'
 import { Alert } from '../../../components/ui/Alert'
 
@@ -55,7 +56,13 @@ export function LoginForm() {
       {mensaje && <Alert type="success">{mensaje}</Alert>}
       {modo === 'registro' && <Input label="Tu nombre" name="nombre" required autoComplete="name" />}
       <Input label="Correo" name="email" type="email" required autoComplete="email" />
-      <Input label="Contraseña" name="password" type="password" required minLength={6} autoComplete="current-password" />
+      <PasswordInput
+        label="Contraseña"
+        name="password"
+        required
+        minLength={6}
+        autoComplete={modo === 'login' ? 'current-password' : 'new-password'}
+      />
       <Button type="submit" loading={loading} fullWidth>
         {modo === 'login' ? 'Iniciar sesión' : 'Crear cuenta'}
       </Button>

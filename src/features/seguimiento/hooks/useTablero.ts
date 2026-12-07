@@ -15,7 +15,7 @@ export function useTablero(filtros: FiltrosTablero, soloMios: boolean) {
 
   const lista = useMemo(() => {
     const q = filtros.busqueda.trim().toLowerCase()
-    return (contactos.data ?? [])
+    return (contactos.data?.contactos ?? [])
       .map((c) => (movidos[c.id] ? { ...c, fase: movidos[c.id] } : c))
       .filter((c) => !q || c.nombre.toLowerCase().includes(q) || c.telefono?.includes(q))
       .filter((c) =>
@@ -53,6 +53,7 @@ export function useTablero(filtros: FiltrosTablero, soloMios: boolean) {
     fases: fases.data ?? [],
     porFase,
     total: lista.length,
+    sinFicha: contactos.data?.sinFicha ?? false,
     buscar: (id: string) => lista.find((c) => c.id === id) ?? null,
     loading: fases.loading || (contactos.loading && !contactos.data),
     error: fases.error ?? contactos.error ?? error,

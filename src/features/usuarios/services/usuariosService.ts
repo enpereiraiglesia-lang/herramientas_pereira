@@ -22,6 +22,31 @@ export const usuariosService = {
     return data
   },
 
+  /** El administrador asigna una nueva contraseña (Edge Function, solo administradores) */
+  async cambiarContrasena(id: string, password: string) {
+    const { error } = await supabase.functions.invoke('cambiar-contrasena', { body: { id, password } })
+    if (error) {
+      if (error instanceof FunctionsHttpError) {
+        const cuerpo = await error.context.json().catch(() => null)
+        throw new Error(cuerpo?.error ?? 'No se pudo cambiar la contraseña')
+      }
+      throw new Error('No se pudo conectar con la función "cambiar-contrasena". ¿Está desplegada?')
+    }
+  },
+
+  /** Elimina la cuenta mediante la Edge Function (solo administradores).
+   *  Lo que el usuario registró se conserva; solo se pierde la referencia a él. */
+  async eliminar(id: string) {
+    const { error } = await supabase.functions.invoke('eliminar-usuario', { body: { id } })
+    if (error) {
+      if (error instanceof FunctionsHttpError) {
+        const cuerpo = await error.context.json().catch(() => null)
+        throw new Error(cuerpo?.error ?? 'No se pudo eliminar el usuario')
+      }
+      throw new Error('No se pudo conectar con la función "eliminar-usuario". ¿Está desplegada?')
+    }
+  },
+
   /** Solo un administrador puede cambiar el rol (lo valida RLS en Supabase) */
   async cambiarRol(id: string, rol: RolUsuario) {
     const { data, error } = await supabase.from('usuarios').update({ rol }).eq('id', id).select('id')

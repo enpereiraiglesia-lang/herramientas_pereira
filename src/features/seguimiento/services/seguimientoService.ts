@@ -17,18 +17,20 @@ export const seguimientoService = {
   },
 
   /** Contactos del tablero. Con `soloMios` trae únicamente los asignados al usuario actual
-   *  (a sus fichas de miembro) como responsable de llamar. */
-  async tablero(soloMios: boolean): Promise<TarjetaContacto[]> {
+   *  (a sus fichas de miembro) como responsable de llamar.
+   *  `sinFicha` indica que el usuario no tiene una ficha de miembro con su mismo correo. */
+  async tablero(soloMios: boolean): Promise<{ contactos: TarjetaContacto[]; sinFicha: boolean }> {
     let query = supabase.from('contactos').select(SELECT_TARJETA)
     if (soloMios) {
       const fichas = await responsablesService.misFichas()
       // Sin ficha de miembro no tiene contactos asignados
-      if (!fichas.length) return []
+      if (!fichas.length) return { contactos: [], sinFicha: true }
       query = query.in('asignado_a', fichas)
     }
     const { data, error } = await query.order('fase_actualizada_at', { ascending: false })
     if (error) throw error
-    return responsablesService.conAsignado(data as unknown as Omit<TarjetaContacto, 'asignado'>[])
+    const contactos = await responsablesService.conAsignado(data as unknown as Omit<TarjetaContacto, 'asignado'>[])
+    return { contactos, sinFicha: false }
   },
 
   async moverFase(contactoId: string, fase: string) {

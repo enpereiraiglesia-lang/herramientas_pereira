@@ -1,9 +1,10 @@
 import { useState, type FormEvent } from 'react'
-import { Pencil } from 'lucide-react'
+import { KeyRound, Pencil, Trash2 } from 'lucide-react'
 import { Avatar } from '../../../components/ui/Avatar'
 import { Button } from '../../../components/ui/Button'
 import { inputClass } from '../../../components/ui/Field'
 import { Input } from '../../../components/ui/Input'
+import { PasswordInput } from '../../../components/ui/PasswordInput'
 import { formatFecha } from '../../../lib/format'
 import { OPCIONES_ROL, type DatosUsuario, type RolUsuario, type Usuario } from '../types'
 import { RolBadge } from './RolBadge'
@@ -14,10 +15,30 @@ interface Props {
   guardando: boolean
   onCambiarRol: (rol: RolUsuario) => void
   onActualizar: (datos: DatosUsuario) => Promise<boolean>
+  onEliminar: () => void
+  onCambiarContrasena: (password: string) => Promise<boolean>
 }
 
-export function UsuarioItem({ usuario, esYo, guardando, onCambiarRol, onActualizar }: Props) {
-  const [editando, setEditando] = useState(false)
+export function UsuarioItem({
+  usuario,
+  esYo,
+  guardando,
+  onCambiarRol,
+  onActualizar,
+  onEliminar,
+  onCambiarContrasena,
+}: Props) {
+  function eliminar() {
+    const ok = confirm(
+      `¿Eliminar a ${usuario.nombre}?
+
+Ya no podrá entrar a la aplicación. Los contactos, llamadas y demás registros que hizo se conservan.`
+    )
+    if (ok) onEliminar()
+  }
+
+  const [modo, setModo] = useState<'ver' | 'editar' | 'contrasena'>('ver')
+  const [aviso, setAviso] = useState<string | null>(null)
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -26,17 +47,52 @@ export function UsuarioItem({ usuario, esYo, guardando, onCambiarRol, onActualiz
       nombre: String(f.get(`nombre-${usuario.id}`)).trim(),
       telefono: String(f.get(`telefono-${usuario.id}`) ?? '').trim() || null,
     })
-    if (ok) setEditando(false)
+    if (ok) setModo('ver')
   }
 
-  if (editando)
+  async function handleContrasena(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault()
+    const password = String(new FormData(e.currentTarget).get(`password-${usuario.id}`))
+    const ok = await onCambiarContrasena(password)
+    if (ok) {
+      setModo('ver')
+      setAviso(`Contraseña actualizada. Compártela con ${usuario.nombre}: ya puede entrar con ella.`)
+    }
+  }
+
+  if (modo === 'contrasena')
+    return (
+      <li className="p-4">
+        <form onSubmit={handleContrasena} className="grid grid-cols-1 gap-3 md:grid-cols-[1fr_auto] md:items-end">
+          <PasswordInput
+            label={`Nueva contraseña para ${usuario.nombre}`}
+            name={`password-${usuario.id}`}
+            required
+            minLength={6}
+            autoComplete="new-password"
+            placeholder="Mínimo 6 caracteres"
+            autoFocus
+          />
+          <div className="flex gap-2">
+            <Button type="button" variant="secondary" onClick={() => setModo('ver')}>
+              Cancelar
+            </Button>
+            <Button type="submit" loading={guardando}>
+              Guardar
+            </Button>
+          </div>
+        </form>
+      </li>
+    )
+
+  if (modo === 'editar')
     return (
       <li className="p-4">
         <form onSubmit={handleSubmit} className="grid grid-cols-1 gap-3 md:grid-cols-[1fr_1fr_auto] md:items-end">
           <Input label="Nombre" name={`nombre-${usuario.id}`} defaultValue={usuario.nombre} required />
           <Input label="Teléfono" name={`telefono-${usuario.id}`} type="tel" defaultValue={usuario.telefono ?? ''} />
           <div className="flex gap-2">
-            <Button type="button" variant="secondary" onClick={() => setEditando(false)}>
+            <Button type="button" variant="secondary" onClick={() => setModo('ver')}>
               Cancelar
             </Button>
             <Button type="submit" loading={guardando}>
@@ -62,9 +118,10 @@ export function UsuarioItem({ usuario, esYo, guardando, onCambiarRol, onActualiz
             {usuario.telefono && ` · ${usuario.telefono}`}
           </p>
           <p className="text-xs text-slate-400">Desde {formatFecha(usuario.created_at)}</p>
+          {aviso && <p className="mt-1 text-xs font-medium text-emerald-700">{aviso}</p>}
         </div>
       </div>
-      <div className="flex items-center gap-2 sm:w-72">
+      <div className="flex items-center gap-2 sm:w-96">
         <select
           aria-label={`Rol de ${usuario.nombre}`}
           className={inputClass}
@@ -78,10 +135,33 @@ export function UsuarioItem({ usuario, esYo, guardando, onCambiarRol, onActualiz
             </option>
           ))}
         </select>
-        <Button variant="secondary" onClick={() => setEditando(true)} aria-label={`Editar a ${usuario.nombre}`}>
+        <Button variant="secondary" onClick={() => setModo('editar')} aria-label={`Editar a ${usuario.nombre}`}>
           <Pencil />
           <span className="hidden sm:inline">Editar</span>
         </Button>
+        <Button
+          variant="secondary"
+          onClick={() => {
+            setAviso(null)
+            setModo('contrasena')
+          }}
+          disabled={guardando}
+          aria-label={`Cambiar contraseña de ${usuario.nombre}`}
+          title="Asignar nueva contraseña"
+        >
+          <KeyRound />
+        </Button>
+        {!esYo && (
+          <Button
+            variant="danger"
+            onClick={eliminar}
+            disabled={guardando}
+            aria-label={`Eliminar a ${usuario.nombre}`}
+            title="Eliminar usuario"
+          >
+            <Trash2 />
+          </Button>
+        )}
       </div>
     </li>
   )

@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { Alert } from '../../../components/ui/Alert'
 import { Button } from '../../../components/ui/Button'
 import { Input } from '../../../components/ui/Input'
+import { PasswordInput } from '../../../components/ui/PasswordInput'
 import { Select } from '../../../components/ui/Select'
 import { OPCIONES_ROL, type NuevoUsuarioInput, type RolUsuario } from '../types'
 
@@ -47,10 +48,9 @@ export function NuevoUsuarioForm({ saving, error, onSubmit, onCancel }: Props) {
         <Input label="Correo *" name="email" type="email" required autoComplete="off" />
         <Input label="Teléfono" name="telefono" type="tel" inputMode="tel" />
         <Select label="Rol" name="rol" options={OPCIONES_ROL} defaultValue="colaborador" />
-        <Input
+        <PasswordInput
           label="Contraseña temporal *"
           name="password"
-          type="text"
           required
           minLength={6}
           autoComplete="new-password"

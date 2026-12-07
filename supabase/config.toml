@@ -431,3 +431,11 @@ enabled = true
 [functions.crear-usuario]
 # La función valida el token y el rol de administrador internamente
 verify_jwt = false
+
+[functions.eliminar-usuario]
+# La función valida el token y el rol de administrador internamente
+verify_jwt = false
+
+[functions.cambiar-contrasena]
+# La función valida el token y el rol de administrador internamente
+verify_jwt = false

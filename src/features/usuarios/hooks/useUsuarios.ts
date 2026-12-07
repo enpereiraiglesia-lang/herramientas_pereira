@@ -36,6 +36,9 @@ export function useUsuarios() {
       ejecutar(id, () => usuariosService.cambiarRol(id, rol), 'No se pudo cambiar el rol'),
     actualizarModulos: (id: string, modulos: string[]) =>
       ejecutar(id, () => usuariosService.actualizarModulos(id, modulos), 'No se pudieron guardar los módulos'),
+    cambiarContrasena: (id: string, password: string) =>
+      ejecutar(id, () => usuariosService.cambiarContrasena(id, password), 'No se pudo cambiar la contraseña'),
+    eliminar: (id: string) => ejecutar(id, () => usuariosService.eliminar(id), 'No se pudo eliminar el usuario'),
     actualizar: (id: string, datos: DatosUsuario) =>
       ejecutar(id, () => usuariosService.actualizar(id, datos), 'No se pudo guardar el usuario'),
   }

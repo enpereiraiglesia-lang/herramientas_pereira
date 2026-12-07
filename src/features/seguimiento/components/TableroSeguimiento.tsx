@@ -25,7 +25,7 @@ export function TableroSeguimiento() {
   const [filtros, setFiltros] = useState<Filtros>({ busqueda: '', asignadoA: '' })
   // El administrador ve todos los contactos; cada colaborador, solo los que tiene asignados para llamar
   const { esAdmin } = useAuth()
-  const { fases, porFase, total, buscar, loading, error, mover, recargar } = useTablero(filtros, !esAdmin)
+  const { fases, porFase, total, sinFicha, buscar, loading, error, mover, recargar } = useTablero(filtros, !esAdmin)
   const [arrastrando, setArrastrando] = useState<string | null>(null)
   const [abierto, setAbierto] = useState<string | null>(null)
   const cerrar = useCallback(() => setAbierto(null), [])
@@ -56,6 +56,14 @@ export function TableroSeguimiento() {
   return (
     <>
       <FiltrosTablero filtros={filtros} total={total} soloMios={!esAdmin} onChange={setFiltros} />
+      {sinFicha && (
+        <div className="mb-4">
+          <Alert type="info">
+            Tu usuario no está vinculado a ninguna ficha de miembro, por eso no ves contactos asignados. Pide al
+            administrador que en Miembros registre en tu ficha el mismo correo con el que entras a la aplicación.
+          </Alert>
+        </div>
+      )}
       {error && (
         <div className="mb-4">
           <Alert>{error}</Alert>
