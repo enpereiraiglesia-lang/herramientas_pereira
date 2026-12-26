@@ -24,14 +24,16 @@ function Stat({ label, value, Icono, tono }: StatProps) {
 }
 
 export function ResumenStats() {
-  const { user } = useAuth()
-  const { resumen, loading } = useResumen(user?.id)
+  const { user, esAdmin } = useAuth()
+  const { resumen, loading } = useResumen(user?.id, !esAdmin)
   const v = (n: number | undefined) => (loading ? '—' : (n ?? 0))
 
   return (
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-      <Stat label="Contactos totales" value={v(resumen?.total)} Icono={Users} tono="bg-navy-50 text-navy-800" />
-      <Stat label="Nuevos sin llamar" value={v(resumen?.nuevos)} Icono={Sparkles} tono="bg-primary-50 text-primary-600" />
+    <div className={`grid grid-cols-1 gap-4 ${esAdmin ? 'sm:grid-cols-2 xl:grid-cols-4' : 'sm:grid-cols-3'}`}>
+      {esAdmin && (
+        <Stat label="Contactos totales" value={v(resumen?.total)} Icono={Users} tono="bg-navy-50 text-navy-800" />
+      )}
+      <Stat label={esAdmin ? 'Nuevos sin llamar' : 'Asignados sin llamar'} value={v(resumen?.nuevos)} Icono={Sparkles} tono="bg-primary-50 text-primary-600" />
       <Stat label="Asignados a mí" value={v(resumen?.misAsignados)} Icono={UserCheck} tono="bg-sky-50 text-sky-600" />
       <Stat label="Integrados" value={v(resumen?.integrados)} Icono={HeartHandshake} tono="bg-emerald-50 text-emerald-600" />
     </div>

@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { ExternalLink } from 'lucide-react'
 import { Drawer } from '../../../components/ui/Drawer'
@@ -7,6 +6,8 @@ import { TelefonoLinks } from '../../contactos/components/TelefonoLinks'
 import { usePermisos } from '../../permisos/hooks/usePermisos'
 import { diasEnFase, type Fase, type TarjetaContacto } from '../types'
 import { ComentariosFase } from './ComentariosFase'
+import { FichaSeguimiento } from './FichaSeguimiento'
+import { SeccionPanel } from './SeccionPanel'
 import { VincularGrupos } from './VincularGrupos'
 
 interface Props {
@@ -17,16 +18,7 @@ interface Props {
   onCerrar: () => void
 }
 
-function Seccion({ titulo, children }: { titulo: string; children: ReactNode }) {
-  return (
-    <section className="border-b border-slate-100 pb-5">
-      <h3 className="mb-3 text-sm font-semibold text-navy-900">{titulo}</h3>
-      {children}
-    </section>
-  )
-}
-
-/** Detalle del contacto dentro del tablero: fase, vínculos y comentarios */
+/** Detalle del contacto dentro del tablero: fase, información, llamadas, vínculos y comentarios */
 export function PanelSeguimiento({ contacto, fases, onMover, onActualizado, onCerrar }: Props) {
   const { puede } = usePermisos()
   const dias = diasEnFase(contacto.fase_actualizada_at)
@@ -54,7 +46,7 @@ export function PanelSeguimiento({ contacto, fases, onMover, onActualizado, onCe
           )}
         </div>
 
-        <Seccion titulo="Fase del seguimiento">
+        <SeccionPanel titulo="Fase del seguimiento">
           <Select
             label="Mover a la fase"
             name="fase_contacto"
@@ -62,11 +54,13 @@ export function PanelSeguimiento({ contacto, fases, onMover, onActualizado, onCe
             onChange={(e) => onMover(e.target.value)}
             options={fases.map((f) => ({ value: f.clave, label: `${f.orden}. ${f.nombre}` }))}
           />
-        </Seccion>
+        </SeccionPanel>
 
-        <Seccion titulo="Vínculos">
+        <FichaSeguimiento contactoId={contacto.id} onActualizado={onActualizado} />
+
+        <SeccionPanel titulo="Vínculos">
           <VincularGrupos contacto={contacto} onActualizado={onActualizado} />
-        </Seccion>
+        </SeccionPanel>
 
         <section>
           <h3 className="mb-3 text-sm font-semibold text-navy-900">Comentarios por fase</h3>

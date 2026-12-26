@@ -1,4 +1,5 @@
 import { useDeferredValue, useState } from 'react'
+import { useAuth } from '../../auth/hooks/useAuth'
 import { useContactos } from '../hooks/useContactos'
 import type { FiltrosContactos } from '../types'
 import { ContactosFiltros } from './ContactosFiltros'
@@ -11,11 +12,13 @@ const FILTROS_INICIALES: FiltrosContactos = { busqueda: '', estado: '', asignado
 export function ContactosExplorer() {
   const [filtros, setFiltros] = useState(FILTROS_INICIALES)
   const busqueda = useDeferredValue(filtros.busqueda)
-  const { contactos, loading, error } = useContactos({ ...filtros, busqueda })
+  // El administrador ve todos los contactos; cada colaborador, solo los que tiene asignados
+  const { esAdmin } = useAuth()
+  const { contactos, loading, error } = useContactos({ ...filtros, busqueda }, !esAdmin)
 
   return (
     <>
-      <ContactosFiltros filtros={filtros} onChange={setFiltros} />
+      <ContactosFiltros soloMios={!esAdmin} filtros={filtros} onChange={setFiltros} />
       {!loading && !error && (
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
           <p className="text-sm text-slate-500">
@@ -24,7 +27,12 @@ export function ContactosExplorer() {
           <ExportarContactos contactos={contactos} />
         </div>
       )}
-      <ContactosList contactos={contactos} loading={loading} error={error} />
+      <ContactosList
+        contactos={contactos}
+        loading={loading}
+        error={error}
+        vacioTitulo={esAdmin ? undefined : 'No tienes contactos asignados'}
+      />
     </>
   )
 }

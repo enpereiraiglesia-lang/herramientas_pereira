@@ -6,7 +6,7 @@ export function SeguimientoPage() {
     <>
       <PageHeader
         title="Seguimiento"
-        subtitle="Arrastra cada tarjeta a la fase en la que está la persona. Pulsa una tarjeta para comentar y vincular."
+        subtitle="Arrastra cada tarjeta a la fase en la que está la persona. Pulsa una tarjeta para ver su información, llamadas y notas, y editarlas."
       />
       <TableroSeguimiento />
     </>

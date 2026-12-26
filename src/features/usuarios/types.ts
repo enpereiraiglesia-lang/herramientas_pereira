@@ -14,6 +14,8 @@ export interface NuevoUsuarioInput {
 export interface DatosUsuario {
   nombre: string
   telefono: string | null
+  /** Ficha de miembro: define qué contactos asignados ve el usuario */
+  miembro_id?: string | null
 }
 
 export const ROLES: Record<RolUsuario, { label: string; descripcion: string }> = {

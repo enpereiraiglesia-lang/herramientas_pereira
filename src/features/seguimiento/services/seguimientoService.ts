@@ -18,7 +18,7 @@ export const seguimientoService = {
 
   /** Contactos del tablero. Con `soloMios` trae únicamente los asignados al usuario actual
    *  (a sus fichas de miembro) como responsable de llamar.
-   *  `sinFicha` indica que el usuario no tiene una ficha de miembro con su mismo correo. */
+   *  `sinFicha` indica que el usuario no tiene una ficha de miembro vinculada. */
   async tablero(soloMios: boolean): Promise<{ contactos: TarjetaContacto[]; sinFicha: boolean }> {
     let query = supabase.from('contactos').select(SELECT_TARJETA)
     if (soloMios) {
@@ -60,6 +60,12 @@ export const seguimientoService = {
       .from('seguimiento_comentarios')
       .insert({ contacto_id: contactoId, fase, texto, autor_id: autorId })
     if (error) throw error
+  },
+
+  async editarComentario(id: string, texto: string) {
+    const { data, error } = await supabase.from('seguimiento_comentarios').update({ texto }).eq('id', id).select('id')
+    if (error) throw error
+    if (!data.length) throw new Error('Solo el autor o un administrador puede editar este comentario')
   },
 
   async eliminarComentario(id: string) {

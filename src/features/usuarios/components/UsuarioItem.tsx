@@ -6,6 +6,7 @@ import { inputClass } from '../../../components/ui/Field'
 import { Input } from '../../../components/ui/Input'
 import { PasswordInput } from '../../../components/ui/PasswordInput'
 import { formatFecha } from '../../../lib/format'
+import { ResponsableSelect } from '../../contactos/components/ResponsableSelect'
 import { OPCIONES_ROL, type DatosUsuario, type RolUsuario, type Usuario } from '../types'
 import { RolBadge } from './RolBadge'
 
@@ -38,6 +39,7 @@ Ya no podrá entrar a la aplicación. Los contactos, llamadas y demás registros
   }
 
   const [modo, setModo] = useState<'ver' | 'editar' | 'contrasena'>('ver')
+  const [miembroId, setMiembroId] = useState(usuario.miembro_id ?? '')
   const [aviso, setAviso] = useState<string | null>(null)
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
@@ -46,6 +48,7 @@ Ya no podrá entrar a la aplicación. Los contactos, llamadas y demás registros
     const ok = await onActualizar({
       nombre: String(f.get(`nombre-${usuario.id}`)).trim(),
       telefono: String(f.get(`telefono-${usuario.id}`) ?? '').trim() || null,
+      ...(miembroId !== (usuario.miembro_id ?? '') && { miembro_id: miembroId || null }),
     })
     if (ok) setModo('ver')
   }
@@ -88,10 +91,20 @@ Ya no podrá entrar a la aplicación. Los contactos, llamadas y demás registros
   if (modo === 'editar')
     return (
       <li className="p-4">
-        <form onSubmit={handleSubmit} className="grid grid-cols-1 gap-3 md:grid-cols-[1fr_1fr_auto] md:items-end">
+        <form onSubmit={handleSubmit} className="grid grid-cols-1 gap-3 md:grid-cols-2">
           <Input label="Nombre" name={`nombre-${usuario.id}`} defaultValue={usuario.nombre} required />
           <Input label="Teléfono" name={`telefono-${usuario.id}`} type="tel" defaultValue={usuario.telefono ?? ''} />
-          <div className="flex gap-2">
+          <div>
+            <ResponsableSelect
+              label="Ficha de miembro"
+              name={`miembro-${usuario.id}`}
+              placeholder="Automática (por correo)"
+              value={miembroId}
+              onChange={setMiembroId}
+            />
+            <p className="mt-1 text-xs text-slate-500">El usuario verá los contactos asignados a este miembro.</p>
+          </div>
+          <div className="flex gap-2 md:items-center md:justify-end">
             <Button type="button" variant="secondary" onClick={() => setModo('ver')}>
               Cancelar
             </Button>
@@ -135,7 +148,10 @@ Ya no podrá entrar a la aplicación. Los contactos, llamadas y demás registros
             </option>
           ))}
         </select>
-        <Button variant="secondary" onClick={() => setModo('editar')} aria-label={`Editar a ${usuario.nombre}`}>
+        <Button variant="secondary" onClick={() => {
+            setMiembroId(usuario.miembro_id ?? '')
+            setModo('editar')
+          }} aria-label={`Editar a ${usuario.nombre}`}>
           <Pencil />
           <span className="hidden sm:inline">Editar</span>
         </Button>

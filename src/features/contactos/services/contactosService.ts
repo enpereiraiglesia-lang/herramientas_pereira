@@ -11,8 +11,15 @@ const SELECT_CON_RELACIONES = `
 `
 
 export const contactosService = {
-  async listar(filtros: FiltrosContactos): Promise<ContactoConRelaciones[]> {
+  /** Con `soloMios` trae únicamente los asignados al usuario actual (no los nuevos sin asignar) */
+  async listar(filtros: FiltrosContactos, soloMios: boolean): Promise<ContactoConRelaciones[]> {
     let query = supabase.from('contactos').select(SELECT_CON_RELACIONES).order('created_at', { ascending: false })
+
+    if (soloMios) {
+      const fichas = await responsablesService.misFichas()
+      if (!fichas.length) return []
+      query = query.in('asignado_a', fichas)
+    }
 
     const q = filtros.busqueda.trim()
     if (q) query = query.or(`nombre.ilike.%${q}%,telefono.ilike.%${q}%,direccion.ilike.%${q}%`)
@@ -48,10 +55,14 @@ export const contactosService = {
     return responsablesService.conAsignado(data as unknown as SinAsignado[])
   },
 
-  /** Conteos para el panel principal */
-  async resumen() {
+  /** Conteos para el panel principal. Con `soloMios` solo cuenta los asignados al usuario. */
+  async resumen(soloMios: boolean) {
     const fichas = await responsablesService.misFichas()
-    const base = () => supabase.from('contactos').select('id', { count: 'exact', head: true })
+    if (soloMios && !fichas.length) return { total: 0, nuevos: 0, misAsignados: 0, integrados: 0 }
+    const base = () => {
+      const query = supabase.from('contactos').select('id', { count: 'exact', head: true })
+      return soloMios ? query.in('asignado_a', fichas) : query
+    }
     const resultados = await Promise.all([
       base(),
       base().eq('estado', 'nuevo'),
@@ -73,8 +84,9 @@ export const contactosService = {
   },
 
   async actualizar(id: string, input: Partial<ContactoInput>) {
-    const { error } = await supabase.from('contactos').update(input).eq('id', id)
+    const { data, error } = await supabase.from('contactos').update(input).eq('id', id).select('id')
     if (error) throw error
+    if (!data.length) throw new Error('No tienes permiso para editar este contacto')
   },
 
   async eliminar(id: string) {

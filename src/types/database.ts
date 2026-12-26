@@ -13,6 +13,7 @@ export type Database = {
           telefono: string | null
           email: string | null
           modulos: string[]
+          miembro_id: string | null
           rol: Database['public']['Enums']['rol_usuario']
           created_at: string
         }
@@ -22,6 +23,7 @@ export type Database = {
           telefono?: string | null
           email?: string | null
           modulos?: string[]
+          miembro_id?: string | null
           rol?: Database['public']['Enums']['rol_usuario']
           created_at?: string
         }
@@ -31,6 +33,7 @@ export type Database = {
           telefono?: string | null
           email?: string | null
           modulos?: string[]
+          miembro_id?: string | null
           rol?: Database['public']['Enums']['rol_usuario']
           created_at?: string
         }

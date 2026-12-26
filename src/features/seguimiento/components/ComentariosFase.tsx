@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { ArrowRightLeft, Send, Trash2 } from 'lucide-react'
+import { ArrowRightLeft, Pencil, Send, Trash2 } from 'lucide-react'
 import { Alert } from '../../../components/ui/Alert'
 import { Avatar } from '../../../components/ui/Avatar'
 import { Button } from '../../../components/ui/Button'
@@ -22,7 +22,7 @@ interface Props {
 /** Comentarios agrupados por fase + formulario para agregar uno nuevo */
 export function ComentariosFase({ contactoId, faseActual, fases, onCambio }: Props) {
   const { user, esAdmin } = useAuth()
-  const { comentarios, loading, error, guardando, saveError, comentar, eliminar } = useComentarios(contactoId)
+  const { comentarios, loading, error, guardando, saveError, comentar, editar, eliminar } = useComentarios(contactoId)
   const [fase, setFase] = useState(faseActual)
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
@@ -83,7 +83,8 @@ export function ComentariosFase({ contactoId, faseActual, fases, onCambio }: Pro
                   <ItemComentario
                     key={c.id}
                     comentario={c}
-                    puedeEliminar={c.tipo === 'comentario' && (esAdmin || c.autor_id === user?.id)}
+                    puedeModificar={c.tipo === 'comentario' && (esAdmin || c.autor_id === user?.id)}
+                    onEditar={(texto) => editar(c.id, texto)}
                     onEliminar={() => borrar(c.id)}
                   />
                 ))}
@@ -98,13 +99,26 @@ export function ComentariosFase({ contactoId, faseActual, fases, onCambio }: Pro
 
 function ItemComentario({
   comentario: c,
-  puedeEliminar,
+  puedeModificar,
+  onEditar,
   onEliminar,
 }: {
   comentario: Comentario
-  puedeEliminar: boolean
+  puedeModificar: boolean
+  onEditar: (texto: string) => Promise<boolean>
   onEliminar: () => void
 }) {
+  const [borrador, setBorrador] = useState<string | null>(null)
+  const [guardando, setGuardando] = useState(false)
+
+  async function guardar() {
+    const texto = borrador?.trim()
+    if (!texto) return
+    setGuardando(true)
+    if (await onEditar(texto)) setBorrador(null)
+    setGuardando(false)
+  }
+
   if (c.tipo === 'cambio_fase')
     return (
       <li className="flex items-center gap-2 pl-4 text-xs text-slate-500">
@@ -123,15 +137,46 @@ function ItemComentario({
           <p className="truncate text-sm font-semibold text-navy-900">{c.autor?.nombre ?? 'Usuario'}</p>
           <span className="shrink-0 text-xs text-slate-400">{formatFechaHora(c.created_at)}</span>
         </div>
-        <p className="mt-1 whitespace-pre-line text-sm text-slate-700">{c.texto}</p>
-        {puedeEliminar && (
-          <button
-            onClick={onEliminar}
-            className="mt-1 inline-flex min-h-8 items-center gap-1 text-xs text-rose-600 hover:underline"
-          >
-            <Trash2 className="h-3 w-3" />
-            Eliminar
-          </button>
+        {borrador !== null ? (
+          <div className="mt-2 flex flex-col gap-2">
+            <TextArea
+              label="Editar comentario"
+              name={`comentario-${c.id}`}
+              rows={3}
+              value={borrador}
+              onChange={(e) => setBorrador(e.target.value)}
+            />
+            <div className="flex justify-end gap-2">
+              <Button type="button" variant="secondary" onClick={() => setBorrador(null)}>
+                Cancelar
+              </Button>
+              <Button type="button" onClick={guardar} loading={guardando} disabled={!borrador.trim()}>
+                Guardar
+              </Button>
+            </div>
+          </div>
+        ) : (
+          <p className="mt-1 whitespace-pre-line text-sm text-slate-700">{c.texto}</p>
+        )}
+        {puedeModificar && borrador === null && (
+          <div className="mt-1 flex gap-4">
+            <button
+              type="button"
+              onClick={() => setBorrador(c.texto)}
+              className="inline-flex min-h-8 items-center gap-1 text-xs text-primary-600 hover:underline"
+            >
+              <Pencil className="h-3 w-3" />
+              Editar
+            </button>
+            <button
+              type="button"
+              onClick={onEliminar}
+              className="inline-flex min-h-8 items-center gap-1 text-xs text-rose-600 hover:underline"
+            >
+              <Trash2 className="h-3 w-3" />
+              Eliminar
+            </button>
+          </div>
         )}
       </div>
     </li>

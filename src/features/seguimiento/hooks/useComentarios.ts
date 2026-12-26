@@ -25,6 +25,18 @@ export function useComentarios(contactoId: string) {
     }
   }
 
+  async function editar(id: string, texto: string) {
+    setSaveError(null)
+    try {
+      await seguimientoService.editarComentario(id, texto)
+      await reload()
+      return true
+    } catch (err) {
+      setSaveError(mensajeError(err, 'No se pudo editar el comentario'))
+      return false
+    }
+  }
+
   async function eliminar(id: string) {
     try {
       await seguimientoService.eliminarComentario(id)
@@ -34,5 +46,5 @@ export function useComentarios(contactoId: string) {
     }
   }
 
-  return { comentarios: data ?? [], loading, error, guardando, saveError, comentar, eliminar, reload }
+  return { comentarios: data ?? [], loading, error, guardando, saveError, comentar, editar, eliminar, reload }
 }

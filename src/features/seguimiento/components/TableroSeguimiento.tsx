@@ -60,7 +60,7 @@ export function TableroSeguimiento() {
         <div className="mb-4">
           <Alert type="info">
             Tu usuario no está vinculado a ninguna ficha de miembro, por eso no ves contactos asignados. Pide al
-            administrador que en Miembros registre en tu ficha el mismo correo con el que entras a la aplicación.
+            administrador que en Usuarios edite tu cuenta y elija tu ficha de miembro.
           </Alert>
         </div>
       )}
