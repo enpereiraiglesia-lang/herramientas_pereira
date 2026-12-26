@@ -830,6 +830,7 @@ export type Database = {
       miembros_para_lider: { Args: Record<PropertyKey, never>; Returns: { id: string; nombre: string }[] }
       miembros_para_mision_familia: { Args: Record<PropertyKey, never>; Returns: { id: string; nombre: string }[] }
       miembros_para_asignar: { Args: Record<PropertyKey, never>; Returns: { id: string; nombre: string }[] }
+      asignar_contacto: { Args: { p_contacto: string; p_miembro: string | null }; Returns: undefined }
       mis_fichas_miembro: { Args: Record<PropertyKey, never>; Returns: { id: string }[] }
       asignar_llamada_mision_familia: { Args: { p_contacto: string; p_miembro: string | null }; Returns: undefined }
       miembros_para_tci: {

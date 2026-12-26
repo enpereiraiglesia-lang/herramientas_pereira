@@ -33,8 +33,9 @@ export const contactosService = {
   },
 
   async obtener(id: string): Promise<ContactoConRelaciones> {
-    const { data, error } = await supabase.from('contactos').select(SELECT_CON_RELACIONES).eq('id', id).single()
+    const { data, error } = await supabase.from('contactos').select(SELECT_CON_RELACIONES).eq('id', id).maybeSingle()
     if (error) throw error
+    if (!data) throw new Error('Este contacto no existe o no está asignado a ti')
     const [conAsignado] = await responsablesService.conAsignado([data as unknown as SinAsignado])
     return conAsignado
   },
@@ -78,15 +79,24 @@ export const contactosService = {
   },
 
   async crear(input: ContactoInput) {
-    const { data, error } = await supabase.from('contactos').insert(input).select('id').single()
+    // El id se genera aquí: un colaborador no puede leer de vuelta un contacto que no tiene asignado
+    const id = crypto.randomUUID()
+    const { error } = await supabase.from('contactos').insert({ ...input, id })
     if (error) throw error
-    return data
+    return { id }
   },
 
-  async actualizar(id: string, input: Partial<ContactoInput>) {
-    const { data, error } = await supabase.from('contactos').update(input).eq('id', id).select('id')
-    if (error) throw error
-    if (!data.length) throw new Error('No tienes permiso para editar este contacto')
+  async actualizar(id: string, { asignado_a, ...datos }: Partial<ContactoInput>) {
+    if (Object.keys(datos).length) {
+      const { data, error } = await supabase.from('contactos').update(datos).eq('id', id).select('id')
+      if (error) throw error
+      if (!data.length) throw new Error('No tienes permiso para editar este contacto')
+    }
+    // Al final: al pasarlo a otra persona, el colaborador deja de tener acceso al contacto
+    if (asignado_a !== undefined) {
+      const { error } = await supabase.rpc('asignar_contacto', { p_contacto: id, p_miembro: asignado_a })
+      if (error) throw error
+    }
   },
 
   async eliminar(id: string) {

@@ -49,7 +49,7 @@ insert into public.administradores_iniciales (email) values ('otro@correo.com');
 | `llamadas` | Historial de seguimiento: quién llamó (`llamado_por`), fecha, resultado, notas y próxima llamada. |
 
 Al registrar una llamada, un trigger actualiza en el contacto la última llamada, la próxima llamada y el estado.
-Todas las tablas tienen RLS: el equipo autenticado ve y edita todo; solo quien registró un contacto (o un admin) puede eliminarlo.
+Todas las tablas tienen RLS: el administrador ve todos los contactos y cada colaborador solo los asignados a su ficha de miembro (más los de grupos familiares o cámaras, si tiene esos módulos); solo quien registró un contacto (o un admin) puede eliminarlo.
 
 ## Estructura
 

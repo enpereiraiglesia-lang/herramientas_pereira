@@ -4,7 +4,7 @@
  * - Íconos, fuentes y demás: se muestran desde caché y se actualizan en segundo plano.
  * - Los datos (Supabase) nunca se guardan en caché: siempre van a la red.
  */
-const VERSION = 'gih-v2'
+const VERSION = 'gih-v3'
 const CACHE_APP = `${VERSION}-app`
 const CACHE_RECURSOS = `${VERSION}-recursos`
 const PRECARGA = ['/', '/manifest.webmanifest', '/favicon.svg', '/icons/icon-192.png', '/icons/icon-512.png']
